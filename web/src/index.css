@@ -111,6 +111,7 @@
     transform: translateX(calc(-50% + var(--i) * 92px)) translateY(calc(var(--i) * var(--i) * 10px)) rotate(calc(var(--i) * 7deg));
     transition: none;
   }
+  .landing-demo .landing-print-out, .landing-demo .landing-fan { transition: none !important; }
   .intro-slide [aria-hidden="true"] { transition: opacity var(--dur-slow); }
   .intro-slide:not([data-active]) > [aria-hidden="true"] { opacity: 0; }
 }
@@ -187,6 +188,27 @@
   }
 
   /* Circles tab card (pages/Intro.tsx CircleTabStage): a tap ring on the tab, then the Circle rises into view. */
+  /* Landing (pages/Landing.tsx): the link types in, the print slides out of the slot, two older prints fan out behind it. */
+  .landing-caret { animation: code-caret 1s steps(1) infinite; }
+  .landing-demo .landing-print-out { transform: translateY(-104%); }
+  .landing-demo[data-printed] .landing-print-out { transform: none; transition: transform .9s var(--ease-out); }
+  .landing-demo .landing-fan { transform: translateX(-50%) translateY(-104%); }
+  .landing-demo[data-printed] .landing-fan {
+    transform: translateX(calc(-50% + var(--i) * 118px)) translateY(calc(30px)) rotate(calc(var(--i) * 8deg));
+    transition: transform .8s .75s var(--ease-out);
+  }
+  @media (max-width: 420px) {
+    .landing-demo[data-printed] .landing-fan { transform: translateX(calc(-50% + var(--i) * 86px)) translateY(34px) rotate(calc(var(--i) * 8deg)); }
+  }
+
+  /* Landing share demo: GiftHub is tapped in the Share sheet, the sheet drops away, "Added to your list" rises. */
+  .share-demo .share-target { box-shadow: inset 0 0 0 1.5px var(--color-edge); transition: box-shadow var(--dur); }
+  .share-demo[data-step="1"] .share-target, .share-demo[data-step="2"] .share-target { box-shadow: inset 0 0 0 2.5px var(--color-plum); }
+  .share-demo .share-sheet { transition: transform .45s var(--ease-in); }
+  .share-demo[data-step="2"] .share-sheet { transform: translateY(105%); }
+  .share-demo .share-done { opacity: 0; transform: translateY(16px); }
+  .share-demo[data-step="2"] .share-done { opacity: 1; transform: none; transition: opacity var(--dur-slow) .4s, transform .5s .4s var(--ease-out); }
+
   .tab-stage-rise { transform: translateY(14px); }
   .tab-tap { animation: tab-tap .55s var(--ease-out) forwards; background: var(--color-plum); }
   @keyframes tab-tap { from { transform: scale(.6); opacity: .35; } to { transform: scale(1.7); opacity: 0; } }

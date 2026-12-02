@@ -488,6 +488,7 @@ Scope
 - **Web Push:** subscribe flow, VAPID keys, sending from an Edge Function. Events: new item in a Circle, claim activity (non-owners only), upcoming occasion, and the gift hand-off prompts from Phase 3.5 (sent by a daily scheduled Edge Function). iOS supports this only for apps installed to the home screen (16.4+).
 - Notification centre in-app + email digest fallback.
 - Launch basics: landing page, privacy policy, terms, Open Graph preview images for invite links, Lighthouse PWA/performance pass.
+  - **Landing page live (2 Dec 2026):** signed-out visitors to `/` see `web/src/pages/Landing.tsx` (paste demo, sharing from a store app, the secret claim, Circles). On phones each part is one screen and scrolling snaps between them. "Make your list" goes straight to sign-up, skipping the intro cards. The product video slot is ready (`VIDEO_SRC`) but hidden until the video exists.
 
 Deliverables: installable PWA with offline mode, share target, bookmarklet, iOS Shortcut, push notifications.
 
