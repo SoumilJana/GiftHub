@@ -14,7 +14,11 @@ export function friendlyError(error: unknown): string {
   if (m.includes('provider is not enabled')) return 'Google sign-in isn’t set up yet. Use email for now.'
   if ((m.includes('sending') && m.includes('email')) || m.includes('not authorized') || m.includes('email_address_not_authorized'))
     return 'We couldn’t send the confirmation email just now. Try again later, or continue with Google.'
-  if (m.includes('captcha')) return 'We couldn’t check that you’re a person. Reload the page and try again.'
+  if (m.includes('captcha')) {
+    // Supabase says why, e.g. "captcha protection: request disallowed (timeout-or-duplicate)".
+    const why = /\(([\w-]+)\)/.exec(message)?.[1]
+    return `We couldn’t check that you’re a person. Reload the page and try again.${why ? ` Code ${why}.` : ''}`
+  }
   if (m.includes('failed to fetch') || m.includes('network')) return 'Can’t reach GiftHub. Check your connection and try again.'
 
   // Messages raised by our own database functions are already written for people.

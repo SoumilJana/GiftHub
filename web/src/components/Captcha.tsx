@@ -4,7 +4,9 @@ import { TURNSTILE_SITE_KEY, loadTurnstile } from '../lib/turnstile'
 const NOT_CHECKED = 'We couldn’t check that you’re a person. Reload the page and try again.'
 const BLOCKED = 'The “are you a person?” check couldn’t load. If you use an ad or tracker blocker, allow challenges.cloudflare.com, then reload.'
 /** How long a sign-in waits for the check. Turnstile retries on its own while we wait. */
-const WAIT_MS = 45_000
+const WAIT_MS = 20_000
+/** Give up early once Cloudflare has failed this many times in a row. */
+const MAX_ERRORS = 3
 
 /**
  * The Turnstile check for an auth form. Usually invisible; it only shows a box when
@@ -17,6 +19,9 @@ export function useCaptcha() {
   const id = useRef<string | null>(null)
   const token = useRef<string | null>(null)
   const blocked = useRef(false)
+  // Cloudflare's last error code, shown in the message so a failure can be traced.
+  const lastError = useRef<string | null>(null)
+  const errors = useRef(0)
   const waiting = useRef<((t: string | null) => void)[]>([])
 
   useEffect(() => {
@@ -36,15 +41,20 @@ export function useCaptcha() {
           'refresh-expired': 'auto',
           callback: (t) => {
             token.current = t
+            errors.current = 0
             settle(t)
           },
           'expired-callback': () => {
             token.current = null
           },
-          // Turnstile retries by itself after an error, so anyone waiting keeps waiting
-          // for that retry instead of failing at once.
-          'error-callback': () => {
+          // Turnstile retries by itself after an error, so anyone waiting keeps waiting for
+          // that retry, unless it keeps failing.
+          'error-callback': (code) => {
             token.current = null
+            lastError.current = code
+            errors.current += 1
+            console.warn(`[GiftHub] Turnstile error ${code}`)
+            if (errors.current >= MAX_ERRORS) settle(null)
             return true
           },
         })
@@ -68,6 +78,15 @@ export function useCaptcha() {
   const take = useCallback(async (): Promise<string | undefined> => {
     if (!TURNSTILE_SITE_KEY) return undefined
     if (blocked.current) throw new Error(BLOCKED)
+    if (errors.current >= MAX_ERRORS) {
+      // It kept failing earlier: start a fresh attempt rather than waiting on a dead one.
+      errors.current = 0
+      try {
+        if (id.current) window.turnstile?.reset(id.current)
+      } catch {
+        /* the form is closing */
+      }
+    }
     const t =
       token.current ??
       (await new Promise<string | null>((resolve) => {
@@ -80,7 +99,10 @@ export function useCaptcha() {
     } catch {
       /* the form is closing */
     }
-    if (!t) throw new Error(blocked.current ? BLOCKED : NOT_CHECKED)
+    if (!t) {
+      if (blocked.current) throw new Error(BLOCKED)
+      throw new Error(`${NOT_CHECKED} Code ${lastError.current ?? 'timeout'}.`)
+    }
     return t
   }, [])
 
