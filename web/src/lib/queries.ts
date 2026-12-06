@@ -60,7 +60,9 @@ export function useUpdateProfile() {
     mutationFn: async (patch: Partial<Pick<Profile, 'display_name' | 'currency' | 'news_seen'>>) => {
       must(await supabase.from('profiles').update(patch).eq('id', session!.user.id))
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['profile'] }),
+    // A new name shows up in Circles, member tabs and claims too (all read it from profiles),
+    // so refresh everything, not just the profile.
+    onSuccess: (_, patch) => qc.invalidateQueries(patch.display_name !== undefined ? undefined : { queryKey: ['profile'] }),
   })
 }
 
