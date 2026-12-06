@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Link, Outlet } from '@tanstack/react-router'
 import { AppLayout } from './components/AppLayout'
 import { EmptyState, Page } from './components/Page'
 import { CirclePage } from './pages/Circle'
@@ -85,6 +85,10 @@ const receivedRoute = createRoute({ getParentRoute: () => appRoute, path: '/rece
 const profileRoute = createRoute({ getParentRoute: () => appRoute, path: '/profile', component: ProfilePage })
 
 const routeTree = rootRoute.addChildren([
+  // Dev only: a four-person Circle mock-up. The whole branch is dropped from production builds.
+  ...(import.meta.env.DEV
+    ? [createRoute({ getParentRoute: () => rootRoute, path: '/dev/circle', component: lazyRouteComponent(() => import('./pages/DevCircleDemo'), 'DevCircleDemo') })]
+    : []),
   signInRoute,
   resetRoute,
   updatePasswordRoute,

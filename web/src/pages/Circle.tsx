@@ -290,7 +290,7 @@ export function CirclePage() {
 }
 
 /** The fixed-height claim slot on someone else's wish. */
-function ClaimSlot({
+export function ClaimSlot({
   claim,
   loading,
   saving = false,
@@ -312,7 +312,7 @@ function ClaimSlot({
     const who = firstName(claim.giverName ?? '') || 'Someone'
     return (
       <span className="truncate text-small font-semibold text-plum-soft">
-        {claim.status === 'reserved' ? `${who} plans to get this` : `Bought by ${who}`}
+        {claim.status === 'reserved' ? (couple ? `${who} plans to get this` : `Reserved by ${who}`) : `Bought by ${who}`}
       </span>
     )
   }

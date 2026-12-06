@@ -72,7 +72,7 @@ const groups: { id: string; title: string; items: QA[] }[] = [
       },
       {
         q: 'Can others see that I claimed something?',
-        a: <p>Other givers in the Circle see who claimed it: a tag with your initial and “Sam plans to get this”, or “Bought by Sam”, so no one plans the same gift twice. The person the gift is for never sees any of it. Only you can undo your claim.</p>,
+        a: <p>Other givers in the Circle see who claimed it: a tag with your initial and “Reserved by Sam”, or “Bought by Sam”, so no one plans the same gift twice. The person the gift is for never sees any of it. Only you can undo your claim.</p>,
       },
       {
         q: 'What happens after I mark a gift bought?',

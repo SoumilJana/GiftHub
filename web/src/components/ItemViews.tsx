@@ -76,7 +76,7 @@ function useWrap(claim: Claim | null | undefined, frame: RefObject<HTMLDivElemen
 /** A plan to get this: a paper tag on a tomato string, with the planner's initial (yours, or another giver's). */
 function GiftTag({ claim }: { claim: Claim | null }) {
   const { data: profile } = useProfile()
-  const name = claim && !claim.mine ? claim.giverName : profile?.display_name
+  const name = claim?.giverName ?? (claim?.mine ? profile?.display_name : null)
   const initial = name?.trim()[0]?.toUpperCase() ?? ''
   return (
     <svg className="gift-tag" viewBox="0 0 36 58" aria-hidden="true">

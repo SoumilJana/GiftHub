@@ -222,7 +222,7 @@ Nearly flat. Depth comes from white prints on the blush ground. A print frame ha
 Two different objects for two different promises. Planning a gift hangs a tag on it; buying it wraps it.
 - **Gift tag (planned / reserved):** a small white paper tag (pointed top, punched hole, 3px corners) on a tomato string, hanging from the top edge of the print at the right, tilted about 7°. It carries the planner's initial (yours, or another giver's) in 800-weight ribbon-deep. The photo stays undimmed. It is paper, so it gets the paper edge and nothing more.
 - **Ribbon (bought):** a 16px vertical band at 64% and a horizontal band at 58%, ribbon-deep, with a ribbon-knot bow where they cross. The product drawing dims to 40% (a photo to 55%).
-  - **Someone else's claim:** other givers in the Circle see the same states with the giver's initial on the tag, and the claim slot names them ("Sam plans to get this", "Bought by Sam") in plum-soft, so two people never plan the same gift.
+  - **Someone else's claim:** other givers in the Circle see the same states with the giver's initial on the tag, and the claim slot names them ("Reserved by Sam", "Bought by Sam") in plum-soft, so two people never plan the same gift.
   - **Received:** the whole wrap, tomato if it was planned, deep if bought.
 - **List view:** the tag shrinks to 15px with no initial; the bands shrink to 5px and the bow is hidden.
 - **Motion:** the frame always starts bare and animates into its state; it is never redrawn already tagged or wrapped.
