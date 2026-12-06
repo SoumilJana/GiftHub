@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { GiftMark } from '../components/GiftMark'
+import { loadTurnstile } from '../lib/turnstile'
 import { Hearts, Photo, Price } from '../components/ItemViews'
 import { PlusIcon } from '../components/NavIcons'
 import { Avatar } from '../components/ui'
@@ -262,6 +263,8 @@ const VIEW = 'snap-start flex min-h-dvh flex-col justify-center shell:min-h-0'
 export function LandingPage() {
   useEffect(() => {
     document.title = 'GiftHub: a wishlist where gifts stay a surprise'
+    // Fetch the sign-in person check now so it is ready when they get there.
+    loadTurnstile().catch(() => {})
   }, [])
   const typed = useTypedLink()
   return (

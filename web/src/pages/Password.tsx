@@ -19,12 +19,13 @@ export function ResetPasswordPage() {
     setError(null)
     setBusy(true)
     try {
-      const captchaToken = await captcha.take()
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        captchaToken,
-        redirectTo: `${window.location.origin}/update-password`,
+      await captcha.run(async (captchaToken) => {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          captchaToken,
+          redirectTo: `${window.location.origin}/update-password`,
+        })
+        if (error) throw error
       })
-      if (error) throw error
       setSent(true)
     } catch (err) {
       setError(friendlyError(err))

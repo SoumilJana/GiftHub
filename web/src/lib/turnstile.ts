@@ -22,9 +22,11 @@ export type Turnstile = {
       appearance?: 'always' | 'execute' | 'interaction-only'
       size?: 'normal' | 'compact' | 'flexible'
       theme?: 'light' | 'dark' | 'auto'
+      retry?: 'auto' | 'never'
+      'refresh-expired'?: 'auto' | 'manual' | 'never'
       callback?: (token: string) => void
       'expired-callback'?: () => void
-      'error-callback'?: () => void
+      'error-callback'?: (code: string) => boolean | void
     },
   ): string
   reset(id: string): void

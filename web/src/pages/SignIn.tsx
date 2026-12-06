@@ -82,23 +82,27 @@ export function SignInPage() {
     if (mode === 'sign-up' && password.length < 8) return setError('Use a longer password: at least 8 characters.')
     setBusy('form')
     try {
-      const captchaToken = await captcha.take()
       if (mode === 'sign-up') {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            captchaToken,
-            data: { full_name: name.trim(), currency: detectUserCurrency() },
-            emailRedirectTo: `${window.location.origin}/welcome`,
-          },
+        const data = await captcha.run(async (captchaToken) => {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              captchaToken,
+              data: { full_name: name.trim(), currency: detectUserCurrency() },
+              emailRedirectTo: `${window.location.origin}/welcome`,
+            },
+          })
+          if (error) throw error
+          return data
         })
-        if (error) throw error
         if (data.session) goNext()
         else showSent(email, 'confirm')
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
-        if (error) throw error
+        await captcha.run(async (captchaToken) => {
+          const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
+          if (error) throw error
+        })
         goNext()
       }
     } catch (err) {
@@ -114,12 +118,13 @@ export function SignInPage() {
     if (!email) return setError('Enter your email first.')
     setBusy('link')
     try {
-      const captchaToken = await captcha.take()
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { captchaToken, emailRedirectTo: `${window.location.origin}${next}`, data: { currency: detectUserCurrency() } },
+      await captcha.run(async (captchaToken) => {
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { captchaToken, emailRedirectTo: `${window.location.origin}${next}`, data: { currency: detectUserCurrency() } },
+        })
+        if (error) throw error
       })
-      if (error) throw error
       showSent(email, 'link')
     } catch (err) {
       setError(friendlyError(err))
@@ -133,9 +138,10 @@ export function SignInPage() {
     setInfo(null)
     setBusy('google')
     try {
-      const captchaToken = await captcha.take()
-      const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token, nonce, options: { captchaToken } })
-      if (error) throw error
+      await captcha.run(async (captchaToken) => {
+        const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token, nonce, options: { captchaToken } })
+        if (error) throw error
+      })
       goNext()
     } catch (err) {
       setBusy(null)

@@ -9,6 +9,7 @@ import { useAuth } from '../lib/auth'
 import type { Claim } from '../lib/claims'
 import { CIRCLE_TAB, markIntroSeen } from '../lib/intro'
 import { isCalm } from '../lib/motion'
+import { loadTurnstile } from '../lib/turnstile'
 import type { Item } from '../lib/wishlist'
 
 /** A made-up wish for the intro's pictures: real frames, never real data. */
@@ -59,6 +60,11 @@ export function IntroPage() {
   const track = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const last = active === cards.length - 1
+
+  // Sign-in comes next: fetch the person check now so it is ready there.
+  useEffect(() => {
+    loadTurnstile().catch(() => {})
+  }, [])
 
   // The card most in view is the current one, however it got there.
   useEffect(() => {
