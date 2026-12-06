@@ -91,7 +91,8 @@
   .booth-flash.go { animation: none; }
   /* The ribbon fades in and out in place instead of drawing. */
   .ribbon { opacity: 0; transition: opacity .4s; }
-  [data-wrap] .ribbon { opacity: 1; }
+  :is([data-wrap="bought"], [data-wrap="given"]) .ribbon { opacity: 1; }
+  .gift-tag, [data-wrap="reserved"] .gift-tag, [data-wrap][data-from] .gift-tag { transform: rotate(-7deg); transition: opacity .4s; }
   .ribbon::before, .ribbon::after, .ribbon .bow, [data-wrap] .ribbon::before, [data-wrap] .ribbon::after, [data-wrap] .ribbon .bow {
     transition-property: background-color, color; transition-delay: 0s;
   }
@@ -150,17 +151,40 @@
     transform: translate(-50%, -50%) scale(0); color: var(--color-ribbon-deep);
     transition: transform .2s cubic-bezier(.5, 0, .75, 0), color .4s;
   }
-  /* Wrap: the vertical band draws down, the horizontal sweeps across, the bow settles. */
-  [data-wrap] .ribbon::before { transform: scaleY(1); transition: transform .55s .2s cubic-bezier(.22, 1, .36, 1), background-color .4s; }
-  [data-wrap] .ribbon::after { transform: scaleX(1); transition: transform .55s .4s cubic-bezier(.22, 1, .36, 1), background-color .4s; }
-  [data-wrap] .ribbon .bow { transform: translate(-50%, -50%) scale(1); transition: transform .5s .8s cubic-bezier(.34, 1.56, .64, 1), color .4s; }
+  /* Bought (or someone else's claim, or a given gift): the whole wrap. The vertical band
+     draws down, the horizontal sweeps across, the bow settles. A plan wears a tag instead. */
+  :is([data-wrap="bought"], [data-wrap="given"]) .ribbon::before { transform: scaleY(1); transition: transform .55s .2s cubic-bezier(.22, 1, .36, 1), background-color .4s; }
+  :is([data-wrap="bought"], [data-wrap="given"]) .ribbon::after { transform: scaleX(1); transition: transform .55s .4s cubic-bezier(.22, 1, .36, 1), background-color .4s; }
+  :is([data-wrap="bought"], [data-wrap="given"]) .ribbon .bow { transform: translate(-50%, -50%) scale(1); transition: transform .5s .8s cubic-bezier(.34, 1.56, .64, 1), color .4s; }
   [data-wrap="bought"] .ribbon::before, [data-wrap="bought"] .ribbon::after { background-color: var(--color-ribbon-deep); }
   [data-wrap="bought"] .ribbon .bow { color: var(--color-ribbon-knot); }
   .photo-art { transition: opacity .3s; }
   svg.photo-art { opacity: .85; }
   [data-wrap] .photo-art { transition: opacity .5s .25s; }
-  [data-wrap] svg.photo-art { opacity: .4; }
-  [data-wrap] img.photo-art { opacity: .55; }
+  :is([data-wrap="bought"], [data-wrap="given"]) svg.photo-art { opacity: .4; }
+  :is([data-wrap="bought"], [data-wrap="given"]) img.photo-art { opacity: .55; }
+  /* A plan: a paper gift tag on a tomato string swings in from the top corner and settles,
+     carrying your initial. When the gift is bought, the tag lifts away as the ribbon wraps. */
+  .gift-tag {
+    position: absolute; z-index: 2; top: 0; right: 9%; width: clamp(26px, 22%, 52px); pointer-events: none;
+    transform-origin: 50% 0; opacity: 0; transform: translateY(-10%) rotate(-28deg);
+    filter: drop-shadow(0 1px 1.5px rgb(59 29 63 / .2));
+    transition: transform .25s cubic-bezier(.5, 0, .75, 0), opacity .2s;
+  }
+  [data-wrap="reserved"] .gift-tag {
+    opacity: 1; transform: rotate(-7deg);
+    transition: transform .7s .1s cubic-bezier(.34, 1.56, .64, 1), opacity .25s .1s;
+  }
+  /* Plan to bought: the tag travels down its string to where the bands will cross, shrinking
+     as it goes, and melts into the bow as the bow ties. Sizes are in the frame's width (cqw). */
+  [data-wrap="bought"][data-from="reserved"] .gift-tag {
+    opacity: 0; transform: translate(-16cqw, 52cqw) rotate(0deg) scale(.35);
+    transition: transform .7s .05s cubic-bezier(.65, 0, .35, 1), opacity .25s .7s;
+  }
+  [data-wrap="bought"][data-from="reserved"] .ribbon .bow { transition: transform .5s .7s cubic-bezier(.34, 1.56, .64, 1), color .4s; }
+  .gift-tag text { font: 800 15px/1 var(--font-sans, inherit); fill: var(--color-ribbon-deep); }
+  .thumb .gift-tag { width: 15px; right: 8%; }
+  .thumb .gift-tag text { display: none; }
   /* List thumbnails: thin bands, no bow. */
   .thumb .ribbon::before { width: 5px; left: calc(64% - 2.5px); }
   .thumb .ribbon::after { height: 5px; top: calc(58% - 2.5px); }

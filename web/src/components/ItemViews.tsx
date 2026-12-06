@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { isTaggedAmazon, storeLink } from '../lib/affiliate'
 import type { Claim } from '../lib/claims'
+import { useProfile } from '../lib/queries'
 import { useHeartPop, useListMotion } from '../lib/motion'
 import type { ViewMode } from '../lib/view'
 import { SlidingPill } from './SlidingPill'
@@ -36,29 +37,60 @@ function GiftArt({ className = '' }: { className?: string }) {
 const BOW = 'M22 15C15 3 3 2 4 10s10 7 18 5c8 2 17 3 18-5S29 3 22 15z'
 
 /**
- * The claim as drawn, set straight on the frame so CSS transitions run. A frame
- * always starts unwrapped and animates into its state; it is never drawn already
- * wrapped. The booth flash plays only when a claim lands while the frame is shown.
+ * The claim as drawn, set straight on the frame so CSS transitions run. A plan hangs a
+ * paper gift tag with the planner's initial on the print's corner. Buying wraps the ribbon,
+ * with the booth flash. A gift already given shows the whole wrap. A frame always
+ * starts unwrapped and animates into its state; it is never drawn already wrapped.
+ * The flash plays only when a purchase lands while the frame is shown.
  */
+function wrapFor(claim: Claim | null | undefined): 'reserved' | 'bought' | 'given' | null {
+  if (!claim) return null
+  if (claim.status === 'bought') return 'bought'
+  return claim.given ? 'given' : 'reserved'
+}
+
 function useWrap(claim: Claim | null | undefined, frame: RefObject<HTMLDivElement | null>, flash: RefObject<HTMLSpanElement | null>) {
-  const wrap = !claim ? null : claim.status === 'bought' || !claim.mine ? 'bought' : 'reserved'
+  const wrap = wrapFor(claim)
   const settled = useRef(false)
-  const wasWrapped = useRef(false)
+  const was = useRef<string | null>(null)
   useLayoutEffect(() => {
     const el = frame.current
     if (!el) return
     if (!settled.current) {
       void el.offsetWidth // settle the unwrapped style so the change below transitions
       settled.current = true
-    } else if (!wasWrapped.current && wrap && flash.current) {
+    } else if (wrap === 'bought' && was.current !== 'bought' && flash.current) {
       flash.current.classList.remove('go')
       void flash.current.offsetWidth
       flash.current.classList.add('go')
     }
-    wasWrapped.current = !!wrap
+    // What it was before, so a plan turning into a purchase can hand its tag over to the bow.
+    if (was.current && was.current !== wrap) el.setAttribute('data-from', was.current)
+    else el.removeAttribute('data-from')
+    was.current = wrap
     if (wrap) el.setAttribute('data-wrap', wrap)
     else el.removeAttribute('data-wrap')
   }, [wrap, frame, flash])
+}
+
+/** A plan to get this: a paper tag on a tomato string, with the planner's initial (yours, or another giver's). */
+function GiftTag({ claim }: { claim: Claim | null }) {
+  const { data: profile } = useProfile()
+  const name = claim && !claim.mine ? claim.giverName : profile?.display_name
+  const initial = name?.trim()[0]?.toUpperCase() ?? ''
+  return (
+    <svg className="gift-tag" viewBox="0 0 36 58" aria-hidden="true">
+      <path d="M18 0v15" stroke="var(--color-ribbon)" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M6 23 18 12l12 11v30a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#fff" />
+      <circle cx="18" cy="20" r="2.4" fill="var(--color-blush-deep)" />
+      <path d="M18 15v3" stroke="var(--color-ribbon)" strokeWidth="2.4" strokeLinecap="round" />
+      {initial && (
+        <text x="18" y="44" textAnchor="middle">
+          {initial}
+        </text>
+      )}
+    </svg>
+  )
 }
 
 export function Photo({ item, size = 'frame', claim }: { item: Item; size?: 'frame' | 'thumb' | 'sheet'; claim?: Claim | null }) {
@@ -71,7 +103,7 @@ export function Photo({ item, size = 'frame', claim }: { item: Item; size?: 'fra
   return (
     <div
       ref={frame}
-      className={`relative grid aspect-square place-items-center overflow-hidden ${thumb ? 'thumb w-12 rounded-print' : 'rounded-photo'}`}
+      className={`@container relative grid aspect-square place-items-center overflow-hidden ${thumb ? 'thumb w-12 rounded-print' : 'rounded-photo'}`}
       style={{ background: tintFor(item.id) }}
     >
       {showImg ? (
@@ -98,6 +130,7 @@ export function Photo({ item, size = 'frame', claim }: { item: Item; size?: 'fra
           </svg>
         </span>
       )}
+      {claim !== undefined && <GiftTag claim={claim} />}
       {size === 'frame' && (
         <span
           className="date-imprint absolute right-2 bottom-1.5 z-[1] text-small font-semibold tracking-[0.08em] text-stamp tabular-nums"

@@ -219,21 +219,18 @@ Nearly flat. Depth comes from white prints on the blush ground. A print frame ha
 - **Caption:** store, title, price with three hearts (3 = Must have, 2 = Would love, 1 = Nice to have; the band name is the accessible label), occasion, then the fixed claim slot.
 
 ### The ribbon claim (signature motion)
-- **Bands:** a claimed photo gets a 16px vertical band at 64% and a horizontal band at 58%, with a bow where they cross.
-  - **Reserved:** tomato ribbon with a ribbon-deep bow.
-  - **Bought:** ribbon-deep with a ribbon-knot bow.
-  - The product drawing dims to 40% under the ribbon.
-- **List view:** the bands shrink to 5px and the bow is hidden.
-- **Motion (wrap):** the frame always starts unwrapped and animates into its claimed state; it is never redrawn already wrapped.
-  1. A soft white booth flash peaks at 70% opacity and fades over 600ms.
-  2. The vertical band draws down: 550ms, starting at 200ms, with an expo-out ease (cubic-bezier(.22,1,.36,1)).
-  3. The horizontal band sweeps across: starting at 400ms.
-  4. The bow settles in with a slight overshoot: 500ms, starting at 800ms.
-  5. The product drawing dims to 40% over 500ms.
-- **Motion (other changes):**
-  - Reserved to bought: the ribbon and bow re-colour over 400ms in place, with no re-wrap and no flash.
-  - Undo: the bow lifts first (200ms), then the bands retract with an ease-in (300ms).
-- In calm mode the ribbon fades in and out in place, with no drawing and no flash.
+Two different objects for two different promises. Planning a gift hangs a tag on it; buying it wraps it.
+- **Gift tag (planned / reserved):** a small white paper tag (pointed top, punched hole, 3px corners) on a tomato string, hanging from the top edge of the print at the right, tilted about 7°. It carries the planner's initial (yours, or another giver's) in 800-weight ribbon-deep. The photo stays undimmed. It is paper, so it gets the paper edge and nothing more.
+- **Ribbon (bought):** a 16px vertical band at 64% and a horizontal band at 58%, ribbon-deep, with a ribbon-knot bow where they cross. The product drawing dims to 40% (a photo to 55%).
+  - **Someone else's claim:** other givers in the Circle see the same states with the giver's initial on the tag, and the claim slot names them ("Sam plans to get this", "Bought by Sam") in plum-soft, so two people never plan the same gift.
+  - **Received:** the whole wrap, tomato if it was planned, deep if bought.
+- **List view:** the tag shrinks to 15px with no initial; the bands shrink to 5px and the bow is hidden.
+- **Motion:** the frame always starts bare and animates into its state; it is never redrawn already tagged or wrapped.
+  - Plan: the tag swings in from the corner on its string and settles with a slight overshoot (700ms, from 100ms, cubic-bezier(.34,1.56,.64,1)). No flash: a plan is quiet.
+  - Bought: a soft white booth flash peaks at 70% opacity and fades over 600ms; the vertical band draws down (550ms from 200ms, expo-out cubic-bezier(.22,1,.36,1)); the horizontal band sweeps across from 400ms; the bow settles with a slight overshoot, 500ms from 800ms. The flash belongs to buying only.
+  - Planned to bought: the tag hands over to the bow. As the flash fires and the bands draw, the tag slides down and left along an ease-in-out path to where the bands cross, straightening and shrinking to a third (700ms from 50ms), then melts away just as the bow ties there (bow from 700ms).
+  - Undo: a tag lifts away; a ribbon's bow lifts first (200ms), then the bands retract with an ease-in (300ms).
+- In calm mode the tag and the ribbon fade in and out in place, with no swing, drawing or flash.
 
 ### Inputs
 - **Paste-a-link:** a white 46px pill with an inset edge, hint text in the placeholder colour and a plum Add button.

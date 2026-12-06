@@ -87,7 +87,7 @@ export function CirclePage() {
     const wasBought = claims.data?.[item.id]?.status === 'bought'
     try {
       await setClaim.mutateAsync({ itemId: item.id, status })
-      toast(status === 'reserved' ? `${couple ? 'Noted' : 'Reserved'}. ${owner} won’t see this.` : status === 'bought' ? `Marked bought. ${owner} won’t see this.` : 'Claim removed.')
+      toast(status === 'reserved' ? `${couple ? 'Noted' : 'Reserved'}. ${owner} won’t see this.` : status === 'bought' ? `Wrapped. ${owner} won’t see this.` : 'Claim removed.')
       // Just bought: ask when it'll be given, so GiftHub can check in afterwards.
       if (status === 'bought' && !wasBought) setDating(item)
     } catch (err) {
@@ -308,7 +308,14 @@ function ClaimSlot({
   onDate: () => void
 }) {
   if (loading) return null
-  if (claim && !claim.mine) return <span className="text-small font-semibold text-plum-soft">Already claimed</span>
+  if (claim && !claim.mine) {
+    const who = firstName(claim.giverName ?? '') || 'Someone'
+    return (
+      <span className="truncate text-small font-semibold text-plum-soft">
+        {claim.status === 'reserved' ? `${who} plans to get this` : `Bought by ${who}`}
+      </span>
+    )
+  }
   if (!claim)
     return (
       <>

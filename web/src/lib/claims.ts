@@ -10,7 +10,8 @@ export type ClaimStatus = 'reserved' | 'bought'
  * A claim as a giver sees it: the state, and whether it's yours. Never who else
  * claimed it. `giveOn` (YYYY-MM-DD) is the day you plan to give it, set only on your own claims.
  */
-export type Claim = { status: ClaimStatus; mine: boolean; giveOn?: string | null }
+/** `given`: shown on Received, where the surprise is over and every claim wears the whole wrap. */
+export type Claim = { status: ClaimStatus; mine: boolean; giveOn?: string | null; given?: boolean; /** Who claimed it, for other givers in the Circle. */ giverName?: string | null }
 export type ClaimMap = Record<string, Claim>
 
 const claimsKey = (circleId: string) => ['claims', circleId] as const
@@ -27,8 +28,8 @@ export function useCircleClaims(circleId: string | undefined) {
       const { data, error } = await supabase.rpc('circle_claims', { p_circle_id: circleId })
       if (error) throw error
       const map: ClaimMap = {}
-      for (const r of data as { item_id: string; status: ClaimStatus; mine: boolean; give_on: string | null }[]) {
-        map[r.item_id] = { status: r.status, mine: r.mine, giveOn: r.give_on }
+      for (const r of data as { item_id: string; status: ClaimStatus; mine: boolean; give_on: string | null; giver_name: string | null }[]) {
+        map[r.item_id] = { status: r.status, mine: r.mine, giveOn: r.give_on, giverName: r.giver_name }
       }
       return map
     },
