@@ -78,7 +78,7 @@ export function InfoFrame({
   )
 }
 
-/** Help · Privacy · Terms · Cookies, used under sign-in, on Profile and on every reading page. */
+/** Help · Privacy · Terms · Cookies and the app version, used under sign-in, on Profile and on every reading page. */
 export function InfoLinks({ className = '' }: { className?: string }) {
   const link = 'text-small text-plum-soft underline underline-offset-3 hover:text-plum'
   return (
@@ -95,6 +95,8 @@ export function InfoLinks({ className = '' }: { className?: string }) {
       <Link to="/cookies" className={link}>
         Cookies
       </Link>
+      {/* Which build this is (commit and date), to tell whether the page has updated. */}
+      <span className="text-small text-plum-soft tabular-nums">Version {__APP_VERSION__}</span>
     </nav>
   )
 }

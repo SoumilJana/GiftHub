@@ -77,7 +77,7 @@ export function UpdatePasswordPage() {
     try {
       const { error } = await supabase.auth.updateUser(askCode ? { password, nonce: code.trim() } : { password })
       if (error) {
-        if (error.code === 'reauthentication_needed') return await sendCode()
+        if (error.code === 'reauthentication_needed' || /reauthentication/i.test(error.message)) return await sendCode()
         throw error
       }
       navigate({ to: '/', replace: true })
