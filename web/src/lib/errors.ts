@@ -24,5 +24,9 @@ export function friendlyError(error: unknown): string {
   // Messages raised by our own database functions are already written for people.
   if (message && /[.!]$/.test(message) && !m.includes('violates') && !m.includes('syntax')) return message
 
-  return 'Something went wrong. Try again in a moment.'
+  // Unknown: say which error it was, so a report can be traced.
+  const e = error as { code?: string; status?: number; name?: string } | null
+  const code = e?.code || (e?.status ? `HTTP ${e.status}` : '') || (e?.name && e.name !== 'Error' ? e.name : '')
+  console.error('[GiftHub]', error)
+  return `Something went wrong. Try again in a moment.${code ? ` Code ${code}.` : ''}`
 }
