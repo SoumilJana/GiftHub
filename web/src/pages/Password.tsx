@@ -42,7 +42,7 @@ export function ResetPasswordPage() {
         {error && <Notice tone="alert">{error}</Notice>}
         {sent && <Notice>If there’s an account for {email}, a reset link is on its way.</Notice>}
         <Button type="submit" className="w-full" busy={busy}>
-          Send reset link
+          {busy && captcha.checking ? 'Checking you’re a person…' : 'Send reset link'}
         </Button>
       </form>
       <Link to="/sign-in" className="mt-4 inline-block px-1 py-1.5 text-small text-plum-soft underline underline-offset-3 hover:text-plum">

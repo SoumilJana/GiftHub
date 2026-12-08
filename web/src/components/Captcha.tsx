@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { TURNSTILE_SITE_KEY, loadTurnstile } from '../lib/turnstile'
 
-const NOT_CHECKED = 'We couldn’t check that you’re a person. Reload the page and try again.'
+const NOT_CHECKED =
+  'We couldn’t check that you’re a person. Reload the page and try again. If it keeps happening, try another browser, turn off strict privacy settings or a VPN, or continue with Google.'
 const BLOCKED = 'The “are you a person?” check couldn’t load. If you use an ad or tracker blocker, allow challenges.cloudflare.com, then reload.'
 /** How long a sign-in waits for the check. Turnstile retries on its own while we wait. */
 const WAIT_MS = 20_000
@@ -23,6 +24,8 @@ export function useCaptcha() {
   const lastError = useRef<string | null>(null)
   const errors = useRef(0)
   const waiting = useRef<((t: string | null) => void)[]>([])
+  // True while a sign-in waits on Cloudflare, so the button can say so.
+  const [checking, setChecking] = useState(false)
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY) return
@@ -87,12 +90,15 @@ export function useCaptcha() {
         /* the form is closing */
       }
     }
-    const t =
-      token.current ??
-      (await new Promise<string | null>((resolve) => {
+    let t = token.current
+    if (!t) {
+      setChecking(true)
+      t = await new Promise<string | null>((resolve) => {
         waiting.current.push(resolve)
         setTimeout(() => resolve(null), WAIT_MS)
-      }))
+      })
+      setChecking(false)
+    }
     token.current = null
     try {
       if (id.current) window.turnstile?.reset(id.current)
@@ -121,5 +127,5 @@ export function useCaptcha() {
   )
 
   const widget = TURNSTILE_SITE_KEY ? <div ref={box} className="flex w-full justify-center [color-scheme:light]" /> : null
-  return { widget, run }
+  return { widget, run, checking }
 }

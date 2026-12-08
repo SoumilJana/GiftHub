@@ -230,7 +230,7 @@ export function SignInPage() {
           {error && <Notice tone="alert">{error}</Notice>}
           {info && <Notice>{info}</Notice>}
           <Button type="submit" className="w-full" busy={busy === 'form'}>
-            {busy === 'form' ? (signUp ? 'Creating your account…' : 'Signing in…') : signUp ? 'Create account' : 'Sign in'}
+            {busy === 'form' ? (captcha.checking ? 'Checking you’re a person…' : signUp ? 'Creating your account…' : 'Signing in…') : signUp ? 'Create account' : 'Sign in'}
           </Button>
         </form>
 
