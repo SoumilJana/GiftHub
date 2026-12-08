@@ -3,6 +3,9 @@ export function friendlyError(error: unknown): string {
   const message = (error as { message?: string } | null)?.message ?? ''
   const m = message.toLowerCase()
 
+  const code = (error as { code?: string } | null)?.code ?? ''
+  if (code === 'reauthentication_not_valid' || m.includes('nonce'))
+    return 'That code didn’t work. Check the email, or send a new code.'
   if (m.includes('invalid login credentials')) return 'That email and password don’t match. Try again, or reset your password.'
   if (m.includes('user already registered') || m.includes('already been registered'))
     return 'There’s already an account with this email. Sign in instead.'
@@ -26,7 +29,7 @@ export function friendlyError(error: unknown): string {
 
   // Unknown: say which error it was, so a report can be traced.
   const e = error as { code?: string; status?: number; name?: string } | null
-  const code = e?.code || (e?.status ? `HTTP ${e.status}` : '') || (e?.name && e.name !== 'Error' ? e.name : '')
+  const tag = e?.code || (e?.status ? `HTTP ${e.status}` : '') || (e?.name && e.name !== 'Error' ? e.name : '')
   console.error('[GiftHub]', error)
-  return `Something went wrong. Try again in a moment.${code ? ` Code ${code}.` : ''}`
+  return `Something went wrong. Try again in a moment.${tag ? ` Code ${tag}.` : ''}`
 }

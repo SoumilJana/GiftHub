@@ -58,16 +58,34 @@ export function UpdatePasswordPage() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Supabase can ask for a code emailed to you before it changes a password (secure password change).
+  const [askCode, setAskCode] = useState(false)
+  const [code, setCode] = useState('')
+
+  async function sendCode() {
+    const { error } = await supabase.auth.reauthenticate()
+    if (error) throw error
+    setAskCode(true)
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
     if (password.length < 8) return setError('Use a longer password: at least 8 characters.')
+    if (askCode && code.trim().length < 6) return setError('Enter the 6-digit code from the email.')
     setBusy(true)
-    const { error } = await supabase.auth.updateUser({ password })
-    setBusy(false)
-    if (error) setError(friendlyError(error))
-    else navigate({ to: '/', replace: true })
+    try {
+      const { error } = await supabase.auth.updateUser(askCode ? { password, nonce: code.trim() } : { password })
+      if (error) {
+        if (error.code === 'reauthentication_needed') return await sendCode()
+        throw error
+      }
+      navigate({ to: '/', replace: true })
+    } catch (err) {
+      setError(friendlyError(err))
+    } finally {
+      setBusy(false)
+    }
   }
 
   if (!loading && !session) {
@@ -92,10 +110,41 @@ export function UpdatePasswordPage() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        {askCode && (
+          <>
+            <Notice>To keep your account safe, we emailed you a 6-digit code. Enter it to save your new password.</Notice>
+            <TextField
+              label="Code from the email"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              autoFocus
+              required
+            />
+          </>
+        )}
         {error && <Notice tone="alert">{error}</Notice>}
         <Button type="submit" className="w-full" busy={busy}>
           Save password
         </Button>
+        {askCode && (
+          <Button
+            variant="text"
+            disabled={busy}
+            onClick={async () => {
+              setError(null)
+              try {
+                await sendCode()
+              } catch (err) {
+                setError(friendlyError(err))
+              }
+            }}
+          >
+            Send a new code
+          </Button>
+        )}
       </form>
     </AuthFrame>
   )
