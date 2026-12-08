@@ -4,6 +4,7 @@ export function friendlyError(error: unknown): string {
   const m = message.toLowerCase()
 
   const code = (error as { code?: string } | null)?.code ?? ''
+  if (code === 'otp_expired') return 'This link has expired or was already used. Send a new one.'
   if (code === 'reauthentication_not_valid' || m.includes('nonce'))
     return 'That code didn’t work. Check the email, or send a new code.'
   if (m.includes('invalid login credentials')) return 'That email and password don’t match. Try again, or reset your password.'

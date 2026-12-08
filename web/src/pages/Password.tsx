@@ -69,11 +69,24 @@ export function UpdatePasswordPage() {
 
   useEffect(() => {
     if (!tokenHash) return
-    supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' }).then(({ error }) => {
-      if (error) setLinkError(friendlyError(error))
-      window.history.replaceState(null, '', window.location.pathname)
+    // Some in-app browsers (Gmail's, for one) let this request hang. No retry: the first may have
+    // used the link up. If it does finish late, the session arrives and the form shows.
+    const slow = window.setTimeout(() => {
+      setLinkError('This browser couldn’t reach GiftHub. Copy the link from the email and open it in Chrome or Safari.')
       setVerifying(false)
-    })
+    }, 15_000)
+    supabase.auth
+      .verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+      .then(({ error }) => {
+        if (error) setLinkError(friendlyError(error))
+      })
+      .catch((err) => setLinkError(friendlyError(err)))
+      .finally(() => {
+        window.clearTimeout(slow)
+        window.history.replaceState(null, '', window.location.pathname)
+        setVerifying(false)
+      })
+    return () => window.clearTimeout(slow)
   }, [tokenHash])
 
   async function sendCode() {
