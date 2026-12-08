@@ -83,6 +83,8 @@ const circleRoute = createRoute({ getParentRoute: () => appRoute, path: '/circle
 const circleSettingsRoute = createRoute({ getParentRoute: () => appRoute, path: '/circles/$circleId/settings', component: CircleSettingsPage })
 const receivedRoute = createRoute({ getParentRoute: () => appRoute, path: '/received', component: ReceivedPage })
 const profileRoute = createRoute({ getParentRoute: () => appRoute, path: '/profile', component: ProfilePage })
+// Owner-only stats; its own chunk, so nobody else downloads it.
+const adminRoute = createRoute({ getParentRoute: () => appRoute, path: '/admin', component: lazyRouteComponent(() => import('./pages/Admin'), 'AdminPage') })
 
 const routeTree = rootRoute.addChildren([
   // Dev only: a four-person Circle mock-up. The whole branch is dropped from production builds.
@@ -98,7 +100,7 @@ const routeTree = rootRoute.addChildren([
   privacyRoute,
   termsRoute,
   cookiesRoute,
-  appRoute.addChildren([myListRoute, shareRoute, welcomeRoute, circlesRoute, circleRoute, circleSettingsRoute, receivedRoute, profileRoute]),
+  appRoute.addChildren([myListRoute, shareRoute, welcomeRoute, circlesRoute, circleRoute, circleSettingsRoute, receivedRoute, profileRoute, adminRoute]),
 ])
 
 export const router = createRouter({ routeTree })

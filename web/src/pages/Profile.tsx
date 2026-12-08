@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useId, useState, type FormEvent } from 'react'
 import { BugReportSheet } from '../components/BugReport'
 import { CurrencySelect } from '../components/CurrencySelect'
@@ -7,6 +7,7 @@ import { InstallPanel } from '../components/InstallApp'
 import { Page } from '../components/Page'
 import { Button, ConfirmButton, LoadError, Notice, Panel, Spinner, TextField } from '../components/ui'
 import { useAuth } from '../lib/auth'
+import { useIsAdmin } from '../lib/admin'
 import { friendlyError } from '../lib/errors'
 import { setFewerAnimations, useCalmMotion } from '../lib/motion'
 import { useDeleteAccount, useProfile, useUpdateProfile, type Profile } from '../lib/queries'
@@ -21,6 +22,7 @@ export function ProfilePage() {
 }
 
 function ProfileForm({ profile }: { profile: Profile }) {
+  const isAdmin = useIsAdmin().data
   const { session } = useAuth()
   const update = useUpdateProfile()
   const del = useDeleteAccount()
@@ -74,6 +76,11 @@ function ProfileForm({ profile }: { profile: Profile }) {
               Report a bug
             </Button>
             <InfoLinks />
+            {isAdmin && (
+              <Link to="/admin" className="text-small font-semibold text-plum underline underline-offset-3">
+                Admin
+              </Link>
+            )}
           </div>
         </Panel>
 
