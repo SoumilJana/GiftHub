@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { AuthFrame } from '../components/AuthFrame'
 import { useCaptcha } from '../components/Captcha'
 import { Button, Notice, TextField } from '../components/ui'
@@ -61,6 +61,20 @@ export function UpdatePasswordPage() {
   // Supabase can ask for a code emailed to you before it changes a password (secure password change).
   const [askCode, setAskCode] = useState(false)
   const [code, setCode] = useState('')
+  // A token_hash link works in any browser; a PKCE ?code link only in the one that asked for it.
+  const [params] = useState(() => new URLSearchParams(window.location.search))
+  const tokenHash = params.get('token_hash')
+  const [verifying, setVerifying] = useState(!!tokenHash)
+  const [linkError, setLinkError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!tokenHash) return
+    supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' }).then(({ error }) => {
+      if (error) setLinkError(friendlyError(error))
+      window.history.replaceState(null, '', window.location.pathname)
+      setVerifying(false)
+    })
+  }, [tokenHash])
 
   async function sendCode() {
     const { error } = await supabase.auth.reauthenticate()
@@ -88,9 +102,24 @@ export function UpdatePasswordPage() {
     }
   }
 
-  if (!loading && !session) {
+  if (loading || verifying) return (
+      <AuthFrame title="Opening your reset link…">
+        <p className="text-plum-soft">One moment.</p>
+      </AuthFrame>
+    )
+
+  if (!session) {
+    const otherBrowser = params.has('code')
     return (
-      <AuthFrame title="Link expired" lead="This reset link has expired or was already used.">
+      <AuthFrame
+        title="This link didn’t work"
+        lead={
+          linkError ??
+          (otherBrowser
+            ? 'Open the reset link in the same browser where you asked for it, or send a new one.'
+            : 'This reset link has expired or was already used.')
+        }
+      >
         <Link to="/reset-password" className="font-semibold text-plum underline underline-offset-3">
           Send a new reset link
         </Link>
