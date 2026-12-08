@@ -546,6 +546,7 @@ function linkHint(r: { state: string; store?: string | null; reason?: string; mi
       : `Filled in from ${store}. Check it looks right.`
   if (r.state !== 'failed') return undefined
   if (r.reason === 'blocked') return `${store} doesn’t let us read its pages yet. Fill in the rest yourself.`
+  if (r.reason === 'not-a-shop') return 'That’s a post, not a shop page. Paste the product’s shop link, or type its name yourself.'
   if (r.reason === 'gone') return `That page is gone from ${store}. Check the link, or fill in the rest yourself.`
   if (r.reason === 'busy') return 'That’s a lot of links in a minute. Fill this one in, or try again shortly.'
   if (r.reason === 'offline') return 'You’re offline, so fill in the rest yourself.'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanUrl, extract, isPublicIp, looksBlocked, safeTarget, toPrice } from '../../../supabase/functions/_shared/parse.ts'
+import { cleanUrl, extract, isPublicIp, isSocial, looksBlocked, safeTarget, toPrice } from '../../../supabase/functions/_shared/parse.ts'
 
 describe('cleanUrl', () => {
   it('cuts Amazon links down to the product', () => {
@@ -126,5 +126,20 @@ describe('isPublicIp', () => {
   })
   it('allows ordinary public addresses', () => {
     for (const ip of ['8.8.8.8', '104.16.0.1', '172.32.0.1', '2606:4700::1111', '::ffff:8.8.8.8']) expect(isPublicIp(ip), ip).toBe(true)
+  })
+})
+
+describe('social media links', () => {
+  it('knows posts are not shop pages', () => {
+    expect(isSocial('www.instagram.com')).toBe(true)
+    expect(isSocial('youtu.be')).toBe(true)
+    expect(isSocial('m.facebook.com')).toBe(true)
+    expect(isSocial('amazon.in')).toBe(false)
+    expect(isSocial('notinstagram.com')).toBe(false)
+  })
+  it('does not take the site name or a login page as the product name', () => {
+    expect(extract('<title>Instagram</title><meta property="og:image" content="https://i.example/a.jpg">', 'https://www.instagram.com/reel/abc/').title).toBeNull()
+    expect(extract('<title>Login • Instagram</title>', 'https://www.instagram.com/reel/abc/').title).toBeNull()
+    expect(extract('<title>Logitech MX Master 3S</title>', 'https://shop.in/p/1').title).toBe('Logitech MX Master 3S')
   })
 })

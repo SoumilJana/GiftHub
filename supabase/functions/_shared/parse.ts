@@ -16,7 +16,7 @@ export type Parsed = {
 
 export type ReadResult =
   | { ok: true; data: Parsed; via: string }
-  | { ok: false; reason: 'blocked' | 'unreadable' | 'bad-link' | 'gone'; url: string; store: string | null; via: string }
+  | { ok: false; reason: 'blocked' | 'unreadable' | 'bad-link' | 'gone' | 'not-a-shop'; url: string; store: string | null; via: string }
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
@@ -31,6 +31,13 @@ const TRACKING = [
   /^lid$/, /^marketplace$/, /^store$/, /^srno$/, /^otracker\d*$/, /^fm$/, /^iid$/, /^ppt$/, /^ppn$/, /^ssid$/,
   /^qH$/, /^ov_redirect$/, /^affid$/, /^affExtParam\d$/, /^cmpid$/, /^_branch_match_id$/, /^_branch_referrer$/,
 ]
+
+/** Social media and video sites: their links are posts, not products, and they show us a login wall. */
+const SOCIAL = /(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.watch|x\.com|twitter\.com|threads\.net|threads\.com|tiktok\.com|youtube\.com|youtu\.be|reddit\.com|snapchat\.com|linkedin\.com|whatsapp\.com|wa\.me)$/i
+
+export function isSocial(host: string) {
+  return SOCIAL.test(host)
+}
 
 export function storeName(url: string): string | null {
   try {
@@ -338,7 +345,11 @@ export function extract(html: string, pageUrl: string): Omit<Parsed, 'url'> {
   }
   const titleTag = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]
   const rawTitle = ld.title ?? amz.title ?? og.title ?? (titleTag ? decode(titleTag) : undefined)
-  const title = rawTitle ? tidyTitle(rawTitle, store) : null
+  const tidied = rawTitle ? tidyTitle(rawTitle, store) : null
+  // "Instagram", "Login • Instagram": the site's own name or a sign-in page, not a product name.
+  const siteName = store.split('.')[0]
+  const bare = tidied?.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const title = bare && (bare === siteName || /^(log ?in|sign ?in|sign up)\b/.test(bare)) ? null : tidied
   const image = absolute(ld.image ?? amz.image ?? og.image, pageUrl)
   const price = ld.price ?? amz.price ?? sd.price ?? og.price ?? null
   const cur = (price != null ? (ld.price != null ? ld.currency : amz.price != null ? amz.currency : sd.price != null ? sd.currency : og.currency) : undefined)?.toUpperCase()
@@ -388,6 +399,7 @@ function isHomeShell(html: string, pageUrl: string) {
 export async function readPage(input: string, via: string): Promise<ReadResult> {
   const target = safeTarget(input)
   if (!target) return { ok: false, reason: 'bad-link', url: input, store: null, via }
+  if (isSocial(target.hostname)) return { ok: false, reason: 'not-a-shop', url: cleanUrl(target.toString()), store: storeName(target.toString()), via }
   if (/(^|\.)tatacliq\.com$/.test(target.hostname)) {
     const found = await fromTataCliq(target)
     if (found) return { ok: true, data: { url: cleanUrl(target.toString()), ...found }, via }
@@ -410,6 +422,11 @@ export async function readPage(input: string, via: string): Promise<ReadResult> 
   const { res, url: finalUrl } = got
   const url = cleanUrl(finalUrl)
   const store = storeName(finalUrl)
+  // A short link that led to a post.
+  if (isSocial(new URL(finalUrl).hostname)) {
+    res.body?.cancel().catch(() => {})
+    return { ok: false, reason: 'not-a-shop', url, store, via }
+  }
   const type = res.headers.get('content-type') ?? ''
   if (type && !/html|xml/i.test(type)) {
     res.body?.cancel().catch(() => {})

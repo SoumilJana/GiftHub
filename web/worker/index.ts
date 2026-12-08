@@ -29,7 +29,7 @@ const json = (status: number, body: unknown) =>
 
 const DAY = 86400
 // Bump the version when the parser improves, so pages read by the old one are read again.
-const PARSER_VERSION = 2
+const PARSER_VERSION = 3
 const cacheKey = (url: string) => new Request(`https://parse-cache.gifthub.internal/v${PARSER_VERSION}/` + encodeURIComponent(url))
 const cache = () => (caches as unknown as { default: Cache }).default
 
@@ -170,7 +170,7 @@ async function parse(req: Request, env: Env, ctx: ExecutionContext) {
   if (retry(result)) result = (await fromScrapeDo(env, target.toString(), trail, credits)) ?? result
   if (!result.ok && !result.store) result.store = storeName(target.toString())
 
-  const keep = result.ok ? DAY : result.reason === 'blocked' || result.reason === 'gone' ? 3600 : 0
+  const keep = result.ok ? DAY : result.reason === 'blocked' || result.reason === 'gone' || result.reason === 'not-a-shop' ? 3600 : 0
   const answer = { ...result, trail, at: Date.now() }
   // One line per fresh read in Workers Logs: the store and how each step ended (no link path, no user, no secrets).
   const line = JSON.stringify({ read: target.hostname, ok: result.ok, reason: result.ok ? undefined : result.reason, trail, scrapedo: credits.left != null ? credits : undefined })
