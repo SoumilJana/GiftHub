@@ -10,6 +10,7 @@ import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./index.css";
 import { startInstallCapture } from "./lib/install";
 import { startMotion } from "./lib/motion";
+import { reactErrorHandler, startSentry } from "./lib/sentry";
 import { startAutoUpdate } from "./lib/pwa";
 import { router } from "./router";
 
@@ -19,11 +20,16 @@ const queryClient = new QueryClient({
   },
 });
 
+startSentry(router);
 startMotion();
 startAutoUpdate();
 startInstallCapture();
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!, {
+  onUncaughtError: reactErrorHandler(),
+  onCaughtError: reactErrorHandler(),
+  onRecoverableError: reactErrorHandler(),
+}).render(
   <StrictMode>
     <CrashScreen>
       <QueryClientProvider client={queryClient}>

@@ -1,3 +1,4 @@
+import { reportError } from './sentry'
 /** Turns Supabase/Postgres errors into plain sentences that say what to do next. */
 export function friendlyError(error: unknown): string {
   const message = (error as { message?: string } | null)?.message ?? ''
@@ -32,5 +33,6 @@ export function friendlyError(error: unknown): string {
   const e = error as { code?: string; status?: number; name?: string } | null
   const tag = e?.code || (e?.status ? `HTTP ${e.status}` : '') || (e?.name && e.name !== 'Error' ? e.name : '')
   console.error('[GiftHub]', error)
+  reportError(error)
   return `Something went wrong. Try again in a moment.${tag ? ` Code ${tag}.` : ''}`
 }

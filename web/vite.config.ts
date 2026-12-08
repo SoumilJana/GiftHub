@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { sentryVitePlugin } from '@sentry/bundler-plugins/vite'
 import { execSync } from 'node:child_process'
 
 /** Short commit id plus build date, shown in bug reports. */
@@ -16,10 +17,12 @@ function appVersion() {
   }
 }
 
+const version = appVersion()
+
 export default defineConfig({
   // In development, link reading runs in `npx wrangler dev` (port 8787).
   server: { proxy: { '/api': 'http://localhost:8787' } },
-  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     tailwindcss(),
@@ -59,5 +62,18 @@ export default defineConfig({
         skipWaiting: true,
       },
     }),
+    // Last: uploads source maps for this release, then deletes them from dist so they aren't served.
+    // Needs SENTRY_AUTH_TOKEN in the build environment (Cloudflare Workers Builds); without it, skipped.
+    ...(process.env.SENTRY_AUTH_TOKEN
+      ? [
+          sentryVitePlugin({
+            org: 'soumil-jana',
+            project: 'gifthub-web',
+            authToken: process.env.SENTRY_AUTH_TOKEN,
+            release: { name: version.split(' ')[0] },
+            telemetry: false,
+          }),
+        ]
+      : []),
   ],
 })

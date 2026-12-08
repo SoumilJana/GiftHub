@@ -45,6 +45,10 @@ const privacySections: InfoSection[] = [
           <strong>Technical records:</strong> our hosting providers keep short-lived server logs, such as IP addresses and error messages, to run and
           protect the service.
         </li>
+        <li>
+          <strong>Error reports:</strong> when something breaks in the app, the error, the page (without the rest of the web address), app version,
+          browser and device, and the steps just before it. No name, email or IP address is kept.
+        </li>
       </ul>
     ),
   },
@@ -60,7 +64,7 @@ const privacySections: InfoSection[] = [
           <li>To fix problems you report.</li>
         </ul>
         <p>
-          <strong>We don’t sell your data, show ads, or use your data to train AI.</strong> We use no analytics or tracking tools.
+          <strong>We don’t sell your data, show ads, or use your data to train AI.</strong> We use no analytics or tracking tools. Error reports are used only to find and fix bugs.
         </p>
       </>
     ),
@@ -95,6 +99,9 @@ const privacySections: InfoSection[] = [
           <li>
             <strong>Resend:</strong> delivers bug reports to us by email.
           </li>
+          <li>
+            <strong>Sentry:</strong> receives error reports so we can fix bugs. Stored on its servers in Germany.
+          </li>
         </ul>
         <p>
           <strong>Amazon links:</strong> when you open a wish on amazon.in or amazon.com, the link carries GiftHub’s Amazon Associates tag, so
@@ -118,7 +125,8 @@ const privacySections: InfoSection[] = [
           you own pass to another member, or are deleted if you were the only one.
         </li>
         <li>Bug reports are kept for up to a year, then deleted.</li>
-        <li>Backups held by Supabase may keep copies for a short time before they expire.</li>
+        <li>Error reports are deleted by Sentry within 90 days.</li>
+        <li>Our encrypted weekly backups keep copies for up to 90 days before they expire.</li>
       </ul>
     ),
   },
